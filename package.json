@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "packageManager": "pnpm@10.18.0",
-  "description": "Property Sales & Installment Platform — Mazar Mall Presentation Demo (synthetic data)",
+  "description": "Sultanzada Tower customer portal and admin",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -13,6 +13,7 @@ import { RecordPaymentModal } from '@/components/RecordPaymentModal'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import type { Payment } from '@/data/types'
 import { useBrand } from '@/content/branding'
+import { BlurBackdrop, ShowcaseStrip } from '@/components/Showcase'
 import { todayStr } from '@/lib/clock'
 import { contractSummary } from '@/lib/selectors'
 import { compactMoney, formatDate, formatMoney } from '@/lib/format'
@@ -129,12 +130,8 @@ export function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           className="relative min-h-[258px] overflow-hidden rounded-2xl bg-[#091526] text-white shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-[#e2e6ec]/30 flex flex-col justify-between p-6"
         >
-          <img
-            src={brand.images.hero}
-            alt={brand.brandName}
-            className="absolute inset-0 h-full w-full object-cover brightness-[0.88] contrast-[1.05]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#081525]/92 via-[#081525]/45 to-[#081525]/85 rtl:bg-gradient-to-l" />
+          <BlurBackdrop src={brand.images.hero} />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#081525]/92 via-[#081525]/70 to-[#081525]/85 rtl:bg-gradient-to-l" />
 
           {/* Top Title & Slogan Row */}
           <div className="relative flex items-start justify-between gap-4">
@@ -161,6 +158,8 @@ export function Dashboard() {
               <div className="mt-2 h-0.5 w-9 bg-[#e5c16f] rounded-full ms-auto" />
             </div>
           </div>
+
+          <ShowcaseStrip className="relative my-3 h-[104px]" max={5} />
 
           {/* Bottom Features Row */}
           <div className="relative flex items-end justify-between gap-4 pt-4 border-t border-white/10">

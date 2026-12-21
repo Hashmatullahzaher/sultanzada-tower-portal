@@ -1,26 +1,23 @@
-import { Database, LogOut, Plus, ShieldCheck, Trash2, UploadCloud } from 'lucide-react'
+import { useState } from 'react'
+import { Database, LogOut, ShieldCheck, Trash2, TrendingUp, UploadCloud } from 'lucide-react'
 import { useStore } from '@/store/useStore'
 import { adoptStartingContent, signOut, useSession } from '@/lib/backend'
 import { backendConnected } from '@/lib/supabase'
-import { todayStr } from '@/lib/clock'
-import { useBrand } from '@/content/branding'
-import { Grid, ImageField, NumberField, Section, TextField, Toggle, confirmDelete } from './fields'
+import { STAGES, stageIndexOf } from '@/lib/stages'
+import { UpdateProgressModal } from '@/components/UpdateProgressModal'
+import { Grid, ImageField, NumberField, Section, SelectField, TextField, Toggle, confirmDelete } from './fields'
 
 export function ConstructionSection() {
   const updates = useStore((s) => s.constructionUpdates)
   const activeProjectId = useStore((s) => s.activeProjectId)
-  const { addConstructionUpdate, updateConstructionUpdate, deleteConstructionUpdate } = useStore()
-  const brand = useBrand()
+  const { updateConstructionUpdate, deleteConstructionUpdate } = useStore()
   const list = updates.filter((u) => u.projectId === activeProjectId).sort((a, b) => b.date.localeCompare(a.date))
 
-  function add() {
-    const last = list[0]
-    addConstructionUpdate({ projectId: activeProjectId, title: 'New update', date: todayStr(), thumbnailUrl: brand.images.construction, description: '', projectProgress: last?.projectProgress ?? 0, milestone: last?.milestone ?? 'Structure', published: false })
-  }
+  const [open, setOpen] = useState(false)
 
   return (
     <Section title="Construction updates" hint="The newest published update sets the progress customers see. Unpublished updates are hidden from customers."
-      actions={<button className="btn-primary px-3 py-1.5 text-sm" onClick={add}><Plus className="h-4 w-4" /> Add update</button>}>
+      actions={<button className="btn-primary px-3 py-1.5 text-sm" onClick={() => setOpen(true)}><TrendingUp className="h-4 w-4" /> Update progress</button>}>
       <div className="space-y-5">
         {list.map((u) => (
           <div key={u.id} className="grid gap-5 rounded-xl border border-ink-100 p-4 lg:grid-cols-[1fr_280px]">
@@ -29,7 +26,7 @@ export function ConstructionSection() {
                 <TextField label="Title" value={u.title} onChange={(v) => updateConstructionUpdate(u.id, { title: v })} />
                 <TextField label="Date" type="date" value={u.date} onChange={(v) => updateConstructionUpdate(u.id, { date: v })} />
                 <NumberField label="Overall progress (%)" value={u.projectProgress} onChange={(v) => updateConstructionUpdate(u.id, { projectProgress: Math.min(100, Math.max(0, v)) })} step={1} />
-                <TextField label="Current stage" value={u.milestone} onChange={(v) => updateConstructionUpdate(u.id, { milestone: v })} hint="Foundation, Structure, Facade, Interior Work or Handover." />
+                <SelectField label="Current stage" value={stageIndexOf(u.milestone) >= 0 ? STAGES[stageIndexOf(u.milestone)].en : STAGES[0].en} options={STAGES.map((s) => ({ value: s.en, label: `${s.en} · ${s.fa}` }))} onChange={(v) => updateConstructionUpdate(u.id, { milestone: v })} />
               </Grid>
               <TextField label="What happened" multiline value={u.description} onChange={(v) => updateConstructionUpdate(u.id, { description: v })} />
               <TextField label="Video web address (optional)" type="url" value={u.videoUrl} onChange={(v) => updateConstructionUpdate(u.id, { videoUrl: v || undefined })} hint="A direct link to an MP4 file. Leave empty to show the photo only." />
@@ -43,6 +40,7 @@ export function ConstructionSection() {
         ))}
         {list.length === 0 && <p className="text-sm text-ink-400">No updates yet.</p>}
       </div>
+      <UpdateProgressModal open={open} onClose={() => setOpen(false)} />
     </Section>
   )
 }

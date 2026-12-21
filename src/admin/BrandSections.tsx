@@ -89,6 +89,23 @@ export function PicturesSection() {
         </div>
       </Section>
 
+      <Section title="Showcase pictures (2–5)" hint="Shown together on the sign-in page, the customer banner and the staff dashboard. Use 2 to 5 pictures; each one is shown small, so even modest pictures stay sharp. The first picture gets the biggest tile."
+        actions={b.showcase.length < 5 ? <button className="btn-outline px-3 py-1.5 text-sm" onClick={() => patch({ showcase: [...b.showcase, b.images.day] })}><Plus className="h-4 w-4" /> Add picture</button> : undefined}>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {b.showcase.map((url, i) => (
+            <div key={i} className="relative">
+              <ImageField label={i === 0 ? 'Picture 1 (main)' : `Picture ${i + 1}`} folder="showcase" value={url} allowClear={false}
+                onChange={(v) => patch({ showcase: b.showcase.map((g, j) => (j === i ? v : g)) })} />
+              {b.showcase.length > 2 && (
+                <button className="btn-ghost absolute end-0 top-0 px-2 py-1 text-xs text-rose-600" onClick={() => patch({ showcase: b.showcase.filter((_, j) => j !== i) })}>
+                  <Trash2 className="h-3.5 w-3.5" /> Remove
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </Section>
+
       <Section title="Gallery" hint="Extra pictures for the property and construction galleries."
         actions={<button className="btn-outline px-3 py-1.5 text-sm" onClick={() => patch({ gallery: [...b.gallery, ''] })}><Plus className="h-4 w-4" /> Add picture</button>}>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

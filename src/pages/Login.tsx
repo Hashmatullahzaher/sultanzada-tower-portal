@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Building2, KeyRound, Languages, Loader2, MapPin, Phone, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { useBrand } from '@/content/branding'
+import { BlurBackdrop, ShowcaseMosaic } from '@/components/Showcase'
 import { backendConnected } from '@/lib/supabase'
 import { enterDemo, sendPasswordReset, setNewPassword, signIn, signUp, useSession } from '@/lib/backend'
 
@@ -94,10 +95,10 @@ export function Login() {
     <div className="grid min-h-screen lg:grid-cols-2">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-[#081426] lg:block">
-        <img src={brand.images.hero} alt={brand.brandName} className="absolute inset-0 h-full w-full object-cover opacity-60" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#081426] via-[#081426]/70 to-[#081426]/30" />
+        <BlurBackdrop src={brand.images.hero} />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#081426]/40 via-[#081426]/70 to-[#081426]" />
 
-        <div className="relative flex h-full flex-col justify-between p-12">
+        <div className="relative flex h-full flex-col justify-between gap-8 p-10 xl:p-12">
           <div className="flex items-center gap-3 text-white">
             <div className="grid h-14 w-14 place-items-center overflow-hidden rounded-2xl bg-white p-1.5">
               <img src={brand.images.logo} alt="" className="h-full w-full object-contain" />
@@ -108,17 +109,19 @@ export function Login() {
             </div>
           </div>
 
+          <ShowcaseMosaic className="h-[min(40vh,400px)] w-full max-w-[620px]" />
+
           <div>
             <motion.h1
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.7 }}
-              className="font-display text-4xl font-extrabold leading-tight text-white xl:text-5xl"
+              className="font-display text-3xl font-extrabold leading-tight text-white xl:text-4xl"
             >
               {brand.heroTitle}
               <span className="mt-1 block bg-gradient-to-r from-gold-300 to-gold-500 bg-clip-text text-transparent">{brand.heroSubtitle}</span>
             </motion.h1>
             <p className="mt-4 font-fa text-lg text-white/80">{brand.heroTitleFa}</p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               {[
                 { icon: Building2, label: fa ? 'آپارتمان شما' : 'Your apartment' },
                 { icon: Wallet, label: fa ? 'اقساط و رسیدها' : 'Installments & receipts' },

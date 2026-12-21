@@ -40,6 +40,7 @@ export interface Branding {
   footerText: string
   images: BrandImages
   gallery: string[] // extra pictures for the property / construction galleries
+  showcase: string[] // 2–5 pictures shown together on the banners (sign-in, portal, dashboard)
   features: { en: string; fa: string }[] // building highlights on the My Property page
   showDemoButton: boolean // show "Try the demo" on the sign-in page
 }
@@ -75,7 +76,8 @@ export const DEFAULT_BRANDING: Branding = {
     construction: './sultanzada/tower-day.jpg',
     customerPhoto: '',
   },
-  gallery: ['./sultanzada/tower-night-poster.jpg', './sultanzada/tower-day-poster.jpg', './sultanzada/tower-gardens.jpg'],
+  gallery: ['./sultanzada/tower-aerial.jpg', './sultanzada/tower-night-poster.jpg', './sultanzada/tower-day-poster.jpg'],
+  showcase: ['./sultanzada/tower-night.jpg', './sultanzada/tower-day.jpg', './sultanzada/tower-portrait.jpg', './sultanzada/tower-rooftops.jpg', './sultanzada/tower-dome.jpg'],
   features: [
     { en: 'Grander design with a modern-classic facade', fa: 'طراحی باشکوه‌تر با نمای مدرن کلاسیک' },
     { en: 'Larger windows that bring in more light', fa: 'پنجره‌های بزرگتر با نورگیری بیشتر' },
@@ -94,6 +96,7 @@ export function withDefaults(raw: Partial<Branding> | null | undefined): Brandin
     ...r,
     images: { ...DEFAULT_BRANDING.images, ...(r.images ?? {}) },
     gallery: Array.isArray(r.gallery) ? r.gallery : DEFAULT_BRANDING.gallery,
+    showcase: Array.isArray(r.showcase) && r.showcase.filter(Boolean).length ? r.showcase : DEFAULT_BRANDING.showcase,
     features: Array.isArray(r.features) ? r.features : DEFAULT_BRANDING.features,
   }
 }

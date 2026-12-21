@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import {
   CheckCircle2, Circle, Clock, Eye, EyeOff, HardHat,
-  Maximize2, Play, ShieldCheck, Video,
+  Maximize2, Pencil, Play, ShieldCheck, TrendingUp, Video,
 } from 'lucide-react'
+import { UpdateProgressModal } from '@/components/UpdateProgressModal'
 import { useStore } from '@/store/useStore'
 import { useI18n } from '@/i18n/I18nProvider'
 import { useBrand } from '@/content/branding'
@@ -29,13 +30,18 @@ export function Construction() {
   )
 
   const updates = useMemo(
-    () => state.constructionUpdates.filter((u) => u.projectId === projectId),
+    () => state.constructionUpdates.filter((u) => u.projectId === projectId).sort((a, b) => b.date.localeCompare(a.date)),
     [state.constructionUpdates, projectId],
   )
 
-  const overall = milestones.length
-    ? Math.round(milestones.reduce((s, m) => s + m.percent, 0) / milestones.length)
-    : 0
+  // Same rule as the customer portal: the newest published update sets the progress.
+  const latestPublished = updates.find((u) => u.published)
+  const overall = latestPublished
+    ? latestPublished.projectProgress
+    : milestones.length ? Math.round(milestones.reduce((s, m) => s + m.percent, 0) / milestones.length) : 0
+  const [progressOpen, setProgressOpen] = useState(false)
+  const [editingUpdate, setEditingUpdate] = useState<ConstructionUpdate | null>(null)
+  const openNewUpdate = () => { setEditingUpdate(null); setProgressOpen(true) }
 
   const filteredMilestones = useMemo(() => {
     if (filterMilestone === 'published') return milestones.filter((m) => m.published)
@@ -43,7 +49,7 @@ export function Construction() {
     return milestones
   }, [milestones, filterMilestone])
 
-  const latestUpdate = updates[0]
+  const latestUpdate = latestPublished ?? updates[0]
 
   const brand = useBrand()
   const gallery = [brand.images.hero, brand.images.day, brand.images.closeUp, ...brand.gallery]
@@ -77,6 +83,10 @@ export function Construction() {
         }
         actions={
           <div className="flex items-center gap-2">
+            <button type="button" onClick={openNewUpdate}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#c89c4d] to-[#a68239] px-4 py-2 text-sm font-bold text-white shadow-soft transition hover:from-[#b58a3a] hover:to-[#8d6722]">
+              <TrendingUp className="h-4 w-4" /> {lang === 'fa' ? 'به‌روزرسانی پیشرفت' : 'Update progress'}
+            </button>
             <span className="hidden items-center gap-1.5 rounded-lg border border-[#e4c274]/40 bg-[#fbf6e9] px-3 py-1.5 text-xs font-bold text-[#8d6722] sm:flex">
               <ShieldCheck className="h-4 w-4 text-[#8d6722]" />
               {lang === 'fa' ? `گزارش پیشرفت ${brand.brandNameFa}` : `${brand.brandName} site progress`}
@@ -110,6 +120,10 @@ export function Construction() {
             <div className="mt-5">
               <ProgressBar pct={overall} className="h-3" />
             </div>
+            <button type="button" onClick={openNewUpdate}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#e4c274]/60 bg-[#fbf6e9] py-2 text-xs font-bold text-[#8d6722] transition hover:bg-[#f5ecd5]">
+              <TrendingUp className="h-4 w-4" /> {lang === 'fa' ? 'ثبت پیشرفت جدید' : 'Post a new progress update'}
+            </button>
 
             <div className="mt-6 grid grid-cols-3 gap-2 border-t border-[#edf0f4] pt-4 text-center">
               <div className="rounded-lg bg-[#f6f8fb] p-2.5">
@@ -153,12 +167,13 @@ export function Construction() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#071424] via-[#071424]/40 to-transparent" />
 
                 <div className="absolute end-3 top-3 flex items-center gap-2">
-                  <span className="flex items-center gap-1 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
-                    <Video className="h-3.5 w-3.5 text-[#e4c274]" />
-                    {lang === 'fa' ? '۰۲:۴۵' : '02:45'}
-                  </span>
+                  {latestUpdate.videoUrl && (
+                    <span className="flex items-center gap-1 rounded-full border border-white/20 bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+                      <Video className="h-3.5 w-3.5 text-[#e4c274]" /> {lang === 'fa' ? 'ویدیو' : 'Video'}
+                    </span>
+                  )}
                   <span className="rounded-full border border-[#e4c274]/50 bg-[#e4c274]/20 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#fae19c] backdrop-blur-md">
-                    DEMO UPDATE
+                    {lang === 'fa' ? 'آخرین گزارش' : 'Latest update'}
                   </span>
                 </div>
 
@@ -217,9 +232,11 @@ export function Construction() {
                   className="h-full w-full object-cover opacity-75 transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081525]/85 via-transparent to-transparent" />
-                <span className="absolute bottom-2.5 start-2.5 rounded bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
-                  {lang === 'fa' ? '۰۲:۴۵' : '02:45'}
-                </span>
+                {!update.published && (
+                  <span className="absolute bottom-2.5 start-2.5 rounded bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+                    {lang === 'fa' ? 'پیش‌نویس' : 'Draft · hidden from customers'}
+                  </span>
+                )}
                 <span className="absolute end-2.5 top-2.5 rounded-full border border-emerald-300/40 bg-emerald-950/80 px-2 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
                   {update.projectProgress}% {lang === 'fa' ? 'پیشرفت' : 'Progress'}
                 </span>
@@ -242,14 +259,22 @@ export function Construction() {
                 </div>
                 <h4 className="mt-2 line-clamp-1 text-xs font-bold text-[#14233b]">{update.title}</h4>
                 <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">{update.description}</p>
-                <div className="mt-auto pt-3">
+                <div className="mt-auto grid grid-cols-[1fr_auto] gap-2 pt-3">
                   <button
                     type="button"
                     onClick={() => setSelectedUpdate(update)}
                     className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#dfe4eb] py-1.5 text-xs font-bold text-[#203854] transition hover:border-[#c8a35b] hover:bg-[#faf7f0]"
                   >
                     <Play className="h-3.5 w-3.5 text-[#c8a35b]" />
-                    {lang === 'fa' ? 'مشاهده و بررسی ویدیو' : 'Watch Broadcast Update'}
+                    {lang === 'fa' ? 'مشاهده' : 'View update'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setEditingUpdate(update); setProgressOpen(true) }}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-[#dfe4eb] px-3 py-1.5 text-xs font-bold text-[#203854] transition hover:border-[#c8a35b] hover:bg-[#faf7f0]"
+                    aria-label={`Edit ${update.title}`}
+                  >
+                    <Pencil className="h-3.5 w-3.5 text-[#c8a35b]" /> {lang === 'fa' ? 'ویرایش' : 'Edit'}
                   </button>
                 </div>
               </div>
@@ -429,8 +454,8 @@ export function Construction() {
                   <span className="font-bold text-emerald-700">{selectedUpdate.projectProgress}%</span>
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase text-slate-400">{lang === 'fa' ? 'مدت زمان ویدیو' : 'Video Duration'}</span>
-                  <span className="font-bold text-[#af8132]">{lang === 'fa' ? '۰۲:۴۵ (نمایشی)' : '02:45 (Demo)'}</span>
+                  <span className="block text-[10px] font-bold uppercase text-slate-400">{lang === 'fa' ? 'مرحله' : 'Stage'}</span>
+                  <span className="font-bold text-[#af8132]">{selectedUpdate.milestone}</span>
                 </div>
               </div>
 
@@ -472,6 +497,7 @@ export function Construction() {
           </div>
         )}
       </Modal>
+      <UpdateProgressModal open={progressOpen} editing={editingUpdate} onClose={() => { setProgressOpen(false); setEditingUpdate(null) }} />
     </div>
   )
 }

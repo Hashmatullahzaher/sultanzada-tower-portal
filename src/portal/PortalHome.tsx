@@ -8,6 +8,7 @@ import {
 import { useI18n } from '@/i18n/I18nProvider'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import { useBrand } from '@/content/branding'
+import { BlurBackdrop, ShowcaseRow, ShowcaseStrip } from '@/components/Showcase'
 import { formatDate, monthLabel } from '@/lib/format'
 import { useSession } from '@/lib/backend'
 import { usePortalData, usePortalNav } from './shared'
@@ -29,13 +30,7 @@ import { PortalSupportView } from './components/PortalSupportView'
 
 import type { ConstructionUpdate, Installment, Payment } from '@/data/types'
 
-const STAGES = [
-  { en: 'Foundation', fa: 'فوندیشن' },
-  { en: 'Structure', fa: 'اسکلت' },
-  { en: 'Facade', fa: 'نمای ساختمان' },
-  { en: 'Interior Work', fa: 'کارهای داخلی' },
-  { en: 'Handover', fa: 'تحویل' },
-]
+import { STAGES, stageIndexOf } from '@/lib/stages'
 
 const METHOD_LABEL: Record<string, string> = { bank_transfer: 'Bank transfer', cash: 'Cash', card_pos: 'Card', cheque: 'Cheque', other: 'Other' }
 
@@ -117,7 +112,7 @@ export function PortalHome() {
   const lineWidth = steps.length > 1 ? Math.min(100, (Math.max(0, paidSteps - 1) / (steps.length - 1)) * 100) : 0
 
   const latestUpdate = updates[0]
-  const stageIndex = latestUpdate ? Math.max(0, STAGES.findIndex((s) => latestUpdate.milestone.toLowerCase().startsWith(s.en.toLowerCase().split(' ')[0]))) : 0
+  const stageIndex = stageIndexOf(latestUpdate?.milestone)
 
   const describePayment = (p: Payment) => (p.installmentNo === 0 ? 'Down payment' : `Installment ${p.installmentNo}`)
 
@@ -132,8 +127,8 @@ export function PortalHome() {
             animate={{ opacity: 1, y: 0 }}
             className="relative min-h-[148px] overflow-hidden rounded-2xl bg-[#091526] text-white shadow-card border border-[#e2e6ec]/30 flex flex-col justify-between p-4 sm:p-5"
           >
-            <img src={brand.images.hero} alt={brand.brandName} className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.88] contrast-[1.05]" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#081226]/95 via-[#081226]/75 to-[#081226]/40 rtl:bg-gradient-to-l" />
+            <BlurBackdrop src={brand.images.hero} />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#081226]/95 via-[#081226]/80 to-[#081226]/55 rtl:bg-gradient-to-l" />
 
             <div className="relative flex items-start justify-between gap-4">
               <div>
@@ -161,6 +156,7 @@ export function PortalHome() {
                     {photo ? <img src={photo} alt={customer.name} className="h-full w-full object-cover" /> : <span className="text-xs font-bold text-[#081426]">{initials(customer.name)}</span>}
                   </div>
                 </div>
+                <ShowcaseStrip className="hidden h-[112px] sm:flex" />
                 <div className="hidden sm:block">
                   <p className="text-xs font-semibold text-white/90 tracking-wide">{brand.heroNote}</p>
                   <p className="mt-0.5 font-fa text-sm text-[#e6c265] font-semibold">{brand.heroNoteFa}</p>
@@ -188,6 +184,8 @@ export function PortalHome() {
                   </div>
                 </div>
               </div>
+
+              <ShowcaseRow className="my-2.5 flex-1" start={1} count={3} />
 
               <div className="flex items-center gap-3 pt-2">
                 <div className="h-28 w-20 rounded-lg overflow-hidden shrink-0 border border-[#e2e6ec]">
